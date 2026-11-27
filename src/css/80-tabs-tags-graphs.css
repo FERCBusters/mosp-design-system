@@ -134,3 +134,42 @@ body.keen-sticky-disabled .keen-sticky-topblock {
 .visual-controls .form-label {
   margin-bottom: 4px;
 }
+
+/* Related-item cards (relatedCard / relatedCards): one frame for every card
+   that lists what a record is linked to, so their headings, text size, tables
+   and spacing are decided here and nowhere else. */
+.mosp-related-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+/* A card keeps to its column. It must not scroll: a table header sticks
+   beneath the navbar as the page scrolls, and inside a scrolling box it would
+   stick to that box instead, over the first rows. */
+.mosp-related-card { min-width: 0; margin: 0; }
+.mosp-related-cards > .mosp-related-card-wide { grid-column: 1 / -1; }
+.mosp-related-card[hidden] { display: none; }
+.mosp-related-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.mosp-related-card-title { font-size: 1rem; font-weight: 700; margin: 0; }
+.mosp-related-card-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.mosp-related-card-body { font-size: 12px; }
+.mosp-related-empty { color: var(--keen-muted); }
+.mosp-related-detail { color: var(--keen-muted); overflow-wrap: anywhere; }
+.mosp-related-link { font-weight: 600; overflow-wrap: anywhere; }
+.mosp-related-list-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+.mosp-related-list-item:last-child { border-bottom: 0; }
+.mosp-related-list-main { min-width: 0; }

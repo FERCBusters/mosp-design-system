@@ -31,6 +31,7 @@ It assumes you're serving mostly-static HTML pages (no SPA) and using:
 - `toast()` helper for Bootstrap alerts
 - `bindAutoApply()` helper (debounced auto-apply for filters)
 - `enhanceMultiSelect()` / `enhanceMultiSelects()`: one picker for every place a page lets a person choose several entries (see "Multi-select picker" below)
+- `relatedCard()` / `relatedCards()` / `updateRelatedCard()`: one frame for every card that lists what a record is linked to (see "Related-item cards" below)
 
 ## Multi-select picker
 
@@ -52,6 +53,37 @@ enhanceMultiSelects();
 A choice can carry a value of its own, such as how relevant a chosen control is. Describe it on the select as JSON in `data-picker-extra`, for example `{"label": "Relevance", "choices": [["high", "High"], ["low", "Low"]], "default": "low"}`. Each row then has a small select beside its tick box, enabled while the row is ticked; the value is kept on the option as `data-extra` and shown in the chip. Ticking an option without a value gives it the default, or the first choice.
 
 An option's text is what is listed and searched; its `title` is searched too and shown as a tooltip, and `data-badge="…"` adds a small label beside it. Everything is inserted as text, never as HTML. Lists longer than 400 entries draw the first 400 and ask for a search. Styling is `.mosp-picker*` in `src/css/70-admin-and-forms.css`, on top of the existing `.keen-multiselect-wrap` list.
+
+## Related-item cards
+
+A record's page often lists what the record is linked to: the risks mapped to a control, the documents a legal requirement bears on, the stories that include it. `relatedCard(options)` builds one such card and `relatedCards(cards, host)` lays a set of them out, so their headings, text size, tables and spacing are the same on every page and in every application.
+
+```js
+import { relatedCard, relatedCards, updateRelatedCard } from '/vendor/mosp-design-system/app.js';
+
+const risks = relatedCard({
+  id: 'risksCard',
+  title: 'Cross-referenced risks',
+  description: 'Risks mapped to this control.',
+  empty: 'Loading risks',
+});
+relatedCards([clauses, stories, risks], document.getElementById('relatedItems'));
+
+updateRelatedCard(risks, {
+  count: rows.length,
+  table: {
+    columns: ['Asset', { label: 'Risk', width: '80px', align: 'end' }],
+    rows: rows.map((risk) => [{ text: risk.asset, href: risk.url, detail: risk.threat }, risk.score]),
+  },
+  empty: 'No risks mapped to this control.',
+});
+```
+
+A card's body is one of: `table` (`{ columns, rows }`), `links` (a list of `{ text, href, detail, newTab, action }`), or `body` (an element, for content with its own controls such as a form). `empty` is the message shown when the table or list has nothing in it. `count` adds a badge and `action` a button in the heading: `{ label, href }` or an element. A cell is text, an element, a link `{ text, href, detail, newTab }`, or a list of those.
+
+Short cards sit side by side; a card with rows in a table takes the full width of the group, unless `wide` says otherwise. A hidden card leaves no gap. Cards do not scroll sideways, because a table header sticks beneath the navbar as the page scrolls and would otherwise stick to the card instead.
+
+**Security.** Every string is written as text and never parsed as HTML, so a record's name cannot become markup. Where a page needs markup of its own it passes a DOM element it built; a string given in an element's place throws rather than being parsed. A link keeps its `href` only when it is one of the site's own paths or an http(s) URL (`safeExternalHref`); otherwise the text is shown without a link. A column width is applied only when it is a plain length, and a card id only when it is a plain identifier. Styling is `.mosp-related-*` in `src/css/80-tabs-tags-graphs.css`.
 
 ## Files
 
