@@ -27,6 +27,7 @@ const jsParts = [
   "150-statistics-filters.js",
   "160-date-ranges.js",
   "170-taxonomy-pills.js",
+  "180-multi-select.js",
 ];
 
 const cssParts = [

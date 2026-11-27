@@ -30,6 +30,28 @@ It assumes you're serving mostly-static HTML pages (no SPA) and using:
 - sortable tables
 - `toast()` helper for Bootstrap alerts
 - `bindAutoApply()` helper (debounced auto-apply for filters)
+- `enhanceMultiSelect()` / `enhanceMultiSelects()`: one picker for every place a page lets a person choose several entries (see "Multi-select picker" below)
+
+## Multi-select picker
+
+`enhanceMultiSelect(select)` turns a `<select multiple>` into a search-then-add picker: a search box, a short scrollable list of tick boxes for people who would rather browse than type, and the chosen entries as removable chips. Typing narrows the list; Enter adds the only match and clears the search. `enhanceMultiSelects(root = document)` does this for every `<select multiple>` under `root`, so a consuming application calls it once per page; mark a select `data-picker="off"` to keep its native control.
+
+The native select stays in the page, hidden, and remains the value. Page code keeps filling its options, setting `option.selected` and reading `selectedOptions`, and a change made in the picker fires a bubbling `change` event on the select. The picker redraws by itself when the select's options are replaced, when the select or a fieldset around it is disabled, on the select's `change` event and when its form is reset. After setting `option.selected` from code on options that are already there, call `refreshMultiSelect(select)`.
+
+```html
+<label for="controls">Controls</label>
+<select id="controls" multiple></select>
+```
+```js
+import { enhanceMultiSelects, refreshMultiSelect } from '/vendor/mosp-design-system/app.js';
+enhanceMultiSelects();
+```
+
+**Deselect all**, after the chips, clears the choice in one action (options the page disabled stay chosen).
+
+A choice can carry a value of its own, such as how relevant a chosen control is. Describe it on the select as JSON in `data-picker-extra`, for example `{"label": "Relevance", "choices": [["high", "High"], ["low", "Low"]], "default": "low"}`. Each row then has a small select beside its tick box, enabled while the row is ticked; the value is kept on the option as `data-extra` and shown in the chip. Ticking an option without a value gives it the default, or the first choice.
+
+An option's text is what is listed and searched; its `title` is searched too and shown as a tooltip, and `data-badge="…"` adds a small label beside it. Everything is inserted as text, never as HTML. Lists longer than 400 entries draw the first 400 and ask for a search. Styling is `.mosp-picker*` in `src/css/70-admin-and-forms.css`, on top of the existing `.keen-multiselect-wrap` list.
 
 ## Files
 

@@ -48,7 +48,24 @@
   }
 }
 
-/* Wrapped multi-select (Special Permissions) */
+/* Multi-select picker: a search box, a short scrollable list of tick boxes and
+   the chosen entries as chips (enhanceMultiSelect). The list reuses the wrapped
+   multi-select below. */
+.mosp-picker { display: flex; flex-direction: column; gap: 6px; }
+.mosp-picker .mosp-picker-list { max-height: 11rem; }
+.mosp-picker .keen-ms-option { padding: 4px 8px; margin: 0; }
+.mosp-picker .keen-ms-option .badge { margin-left: auto; align-self: center; }
+.mosp-picker .mosp-picker-note { padding: 4px 8px; }
+.mosp-picker-clear { font-size: inherit; }
+.mosp-picker-row { display: flex; align-items: center; gap: 8px; }
+.mosp-picker-row .keen-ms-option { flex: 1; min-width: 0; }
+.mosp-picker-row .mosp-picker-extra { width: auto; flex-shrink: 0; margin-right: 4px; }
+.mosp-picker-selected { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mosp-picker-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; white-space: normal; text-align: left; }
+.mosp-picker-remove { border: 0; background: none; color: inherit; padding: 0 2px; line-height: 1; font-size: 1.1em; cursor: pointer; border-radius: 4px; }
+.mosp-picker-remove:hover, .mosp-picker-remove:focus-visible { color: var(--bs-danger); outline: 2px solid currentColor; outline-offset: 1px; }
+
+/* Wrapped multi-select (the picker's list) */
 select.keen-multiselect-native-hidden { display: none; }
 
 .keen-multiselect-wrap {
