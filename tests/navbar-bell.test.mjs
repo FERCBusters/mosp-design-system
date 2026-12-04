@@ -56,7 +56,7 @@ test('without items the bell is the single link it always was', () => {
   const { api } = page('', {});
   const cfg = api.getUiConfig({ bell: { href: '/questions.html', title: 'Questions' } });
   const html = api._bellHtml(cfg, ADMIN);
-  assert.match(html, /<a class="[^"]*nav-question-bell" id="navBell" href="\/questions.html" title="Questions"/);
+  assert.match(html, /<a class="[^"]*nav-bell" id="navBell" href="\/questions.html" title="Questions"/);
   assert.match(html, /<span class="visually-hidden">Questions<\/span>/);
   assert.doesNotMatch(html, /dropdown/);
 });

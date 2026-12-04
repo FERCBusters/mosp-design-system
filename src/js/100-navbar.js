@@ -321,7 +321,7 @@ function _bellHtml(cfg, me) {
     const href = String(only ? only.href : (_resolveMaybeFn(_resolveRoleVariant(cfg.bell.href, me), me, cfg) || '#'));
     const label = only ? String(only.label) : title;
     return `
-      <a class="btn btn-sm btn-outline-light me-2 nav-question-bell" id="navBell" href="${esc(href)}" title="${esc(label)}" data-bell-label="${esc(label)}">
+      <a class="btn btn-sm btn-outline-light me-2 nav-bell" id="navBell" href="${esc(href)}" title="${esc(label)}" data-bell-label="${esc(label)}">
         <i class="bi bi-bell" aria-hidden="true"></i>
         <span class="visually-hidden">${esc(label)}</span>
         ${badge('navBellCount')}
@@ -333,7 +333,7 @@ function _bellHtml(cfg, me) {
   }).join('');
   return `
       <div class="dropdown me-2" id="navBellWrap">
-        <button class="btn btn-sm btn-outline-light nav-question-bell" id="navBell" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="${esc(title)}" title="${esc(title)}" data-bell-label="${esc(title)}">
+        <button class="btn btn-sm btn-outline-light nav-bell" id="navBell" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="${esc(title)}" title="${esc(title)}" data-bell-label="${esc(title)}">
           <i class="bi bi-bell" aria-hidden="true"></i>
           ${badge('navBellCount')}
         </button>
