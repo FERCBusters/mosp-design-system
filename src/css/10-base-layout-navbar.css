@@ -142,6 +142,24 @@ body.print-view .no-print {
 .mosp-search-modal .mosp-nav-search-input {
   width: 100%;
 }
+.mosp-search-modal .mosp-search-results {
+  max-height: min(22rem, 50vh);
+  overflow-y: auto;
+}
+.mosp-search-modal .mosp-search-result {
+  cursor: pointer;
+}
+.mosp-search-modal .mosp-search-result-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mosp-search-modal .mosp-search-result-detail {
+  flex: 0 0 auto;
+}
+.mosp-search-modal .mosp-search-result.active .mosp-search-result-detail {
+  color: inherit !important;
+  opacity: 0.85;
+}
 .navbar-keen .mosp-nav-actions {
   white-space: nowrap;
 }

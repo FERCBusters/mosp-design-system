@@ -70,8 +70,8 @@ test('one kind of notification makes the bell a link to it', () => {
 test('several kinds make the bell a menu with a count beside each', () => {
   const { html } = bell(MENU);
   assert.match(html, /<button [^>]*id="navBell" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications"/);
-  assert.match(html, /<a class="dropdown-item[^"]*" id="navBellItem0" href="\/questions.html"><i class="bi bi-chatx" aria-hidden="true"><\/i><span class="flex-grow-1">Questions<\/span><span [^>]*id="navBellCount0"/);
-  assert.match(html, /id="navBellItem1" href="\/admin.html#rule-suggestions"><span class="flex-grow-1">Suggested rules<\/span>/);
+  assert.match(html, /<a class="dropdown-item[^"]*" id="navBellItem0" href="\/questions.html" data-search-label="Questions"><i class="bi bi-chatx" aria-hidden="true"><\/i><span class="flex-grow-1">Questions<\/span><span [^>]*id="navBellCount0"/);
+  assert.match(html, /id="navBellItem1" href="\/admin.html#rule-suggestions" data-search-label="Suggested rules"><span class="flex-grow-1">Suggested rules<\/span>/);
 });
 
 test('no kinds hide the bell, and items may depend on the user', () => {

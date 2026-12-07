@@ -19,6 +19,7 @@ const jsParts = [
   "70-search-autocomplete.js",
   "80-shortcuts.js",
   "90-source-meta.js",
+  "95-nav-search.js",
   "100-navbar.js",
   "110-dates.js",
   "120-table-sorting.js",

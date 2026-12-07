@@ -32,6 +32,15 @@ function _featureAllowed(me, cfgFragment) {
 }
 
 /**
+ * A link's other names for the search dialog's results (`words`: a string or a
+ * list of strings), as an attribute, or '' without any.
+ */
+function _searchWordsAttr(words) {
+  const text = (Array.isArray(words) ? words.join(' ') : String(words ?? '')).trim();
+  return text ? ` data-search-words="${esc(text)}"` : '';
+}
+
+/**
  * The navbar configuration for one user: the framework picker and the bell
  * take the same `requireAny` / `requireAll` flags as links, so an application
  * can leave either out for users, or installations, that should not see it.
@@ -185,7 +194,7 @@ export function renderNavbar(active = '', me = null, cfgOverrides = null) {
     const key = String(lnk.key || label).trim();
     const cls = key === active ? 'nav-link active' : 'nav-link';
     const fwAttr = cfg.framework.enabled ? ' data-nav-fw="1" ' : '';
-    return `<li class="nav-item"><a class="${cls}"${fwAttr} data-base-href="${esc(href)}" href="${esc(href)}">${esc(label)}</a></li>`;
+    return `<li class="nav-item"><a class="${cls}"${fwAttr}${_searchWordsAttr(lnk.words)} data-base-href="${esc(href)}" href="${esc(href)}">${esc(label)}</a></li>`;
   }).join('');
 
   const logoutEnabled = cfg.auth.logoutEnabled !== false && !!me?.user;
@@ -202,10 +211,22 @@ export function renderNavbar(active = '', me = null, cfgOverrides = null) {
   ` : '';
 
   const searchAllowed = !!cfg.search.enabled && _featureAllowed(me, cfg.search);
+  const searchResults = !!cfg.search.results;
   const searchLabel = esc(cfg.search.label || 'Search');
-  const searchPlaceholder = esc(cfg.search.placeholder || 'Search');
-  const searchDatalist = cfg.search.datalistId ? `list="${esc(cfg.search.datalistId)}"` : '';
+  const searchPlaceholder = esc(_resolveMaybeFn(cfg.search.placeholder, me, cfg) || 'Search');
+  const searchHelp = esc(
+    _resolveMaybeFn(cfg.search.help, me, cfg) ||
+      (searchResults ? 'Find a page or a saved shortcut.' : 'Search evidence/events, or type the name of a saved shortcut.'),
+  );
+  // With results, saved shortcuts are listed among them: the datalist only
+  // holds their names, and the box is a combobox over the results list.
+  const searchDatalist = searchResults
+    ? 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="navSearchResults" autocomplete="off"'
+    : (cfg.search.datalistId ? `list="${esc(cfg.search.datalistId)}"` : '');
   const searchDatalistHtml = cfg.search.datalistId ? `<datalist id="${esc(cfg.search.datalistId)}"></datalist>` : '';
+  const searchResultsHtml = searchResults ? `
+        <ul class="list-group mt-2 mosp-search-results" id="navSearchResults" role="listbox" aria-label="${searchLabel} results" hidden></ul>
+        <div class="visually-hidden" id="navSearchStatus" role="status" aria-live="polite"></div>` : '';
   const searchBlock = searchAllowed ? `
       <div class="me-2 mosp-nav-search">
         <button class="btn btn-sm btn-light mosp-nav-search-button" id="navSearchOpen" type="button" data-bs-toggle="modal" data-bs-target="#navSearchModal" aria-label="${searchLabel}" title="${searchLabel}">
@@ -225,9 +246,9 @@ export function renderNavbar(active = '', me = null, cfgOverrides = null) {
       </div>
       <div class="modal-body">
         <label class="form-label fw-semibold" for="navSearch">${searchLabel}</label>
-        <input class="form-control form-control-lg mosp-nav-search-input" id="navSearch" type="search" placeholder="${searchPlaceholder}" aria-label="${searchLabel}" ${searchDatalist}>
-        ${searchDatalistHtml}
-        <div class="form-text">Search evidence/events, or type the name of a saved shortcut.</div>
+        <input class="form-control form-control-lg mosp-nav-search-input" id="navSearch" type="search" placeholder="${searchPlaceholder}" aria-label="${searchLabel}" aria-describedby="navSearchHelp" ${searchDatalist}>
+        ${searchDatalistHtml}${searchResultsHtml}
+        <div class="form-text" id="navSearchHelp">${searchHelp}</div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -321,7 +342,7 @@ function _bellHtml(cfg, me) {
     const href = String(only ? only.href : (_resolveMaybeFn(_resolveRoleVariant(cfg.bell.href, me), me, cfg) || '#'));
     const label = only ? String(only.label) : title;
     return `
-      <a class="btn btn-sm btn-outline-light me-2 nav-bell" id="navBell" href="${esc(href)}" title="${esc(label)}" data-bell-label="${esc(label)}">
+      <a class="btn btn-sm btn-outline-light me-2 nav-bell" id="navBell" href="${esc(href)}" title="${esc(label)}" data-bell-label="${esc(label)}"${_searchWordsAttr(only?.words)}>
         <i class="bi bi-bell" aria-hidden="true"></i>
         <span class="visually-hidden">${esc(label)}</span>
         ${badge('navBellCount')}
@@ -329,7 +350,7 @@ function _bellHtml(cfg, me) {
   }
   const entries = items.map((item, index) => {
     const icon = String(item.icon || '').replace(/[^A-Za-z0-9_-]/g, '');
-    return `<li><a class="dropdown-item d-flex align-items-center gap-2" id="navBellItem${index}" href="${esc(item.href)}">${icon ? `<i class="bi ${icon}" aria-hidden="true"></i>` : ''}<span class="flex-grow-1">${esc(item.label)}</span>${badge(`navBellCount${index}`)}</a></li>`;
+    return `<li><a class="dropdown-item d-flex align-items-center gap-2" id="navBellItem${index}" href="${esc(item.href)}" data-search-label="${esc(item.label)}"${_searchWordsAttr(item.words)}>${icon ? `<i class="bi ${icon}" aria-hidden="true"></i>` : ''}<span class="flex-grow-1">${esc(item.label)}</span>${badge(`navBellCount${index}`)}</a></li>`;
   }).join('');
   return `
       <div class="dropdown me-2" id="navBellWrap">
@@ -516,17 +537,36 @@ export async function initNavbar(cfgOverrides = null) {
     const form = document.getElementById('navSearchForm');
     const inp = document.getElementById('navSearch');
     const qKey = cfg.search.queryParam || 'q';
+    const targetAllowed = _navSearchTargetAllowed(cfg, me);
+    const resultsList = document.getElementById('navSearchResults');
+    const results = cfg.search.results && inp && resultsList
+      ? _wireNavSearchResults(
+        {input: inp, list: resultsList, status: document.getElementById('navSearchStatus')},
+        (query) => [
+          ...rankSearchEntries(
+            [..._navSearchPages(mount, cfg), ..._navSearchShortcuts(cfg)],
+            query,
+            Number(cfg.search.maxResults) || NAV_SEARCH_LIMIT,
+          ),
+          ...(targetAllowed ? [_navSearchTargetEntry(query, cfg)] : []),
+        ],
+        (href) => { location.href = href; },
+      )
+      : null;
 
     if (inp) {
-      const existingQ = qs(qKey);
+      // The application's search fills the box with its query only for those who may run it.
+      const existingQ = targetAllowed ? qs(qKey) : '';
       if (existingQ) inp.value = existingQ;
-      if (cfg.search.datalistId) attachSavedAutocomplete(inp, cfg.search.datalistId);
+      if (cfg.search.datalistId && !results) attachSavedAutocomplete(inp, cfg.search.datalistId);
     }
 
     const modalEl = document.getElementById('navSearchModal');
     if (modalEl && inp) {
       modalEl.addEventListener('shown.bs.modal', () => {
         try { inp.focus(); inp.select(); } catch { /* ignore */ }
+        // Pages are read from the navbar as it is when the dialog opens.
+        results?.draw(inp.value.trim());
       });
     }
 
@@ -545,6 +585,9 @@ export async function initNavbar(cfgOverrides = null) {
           }
         }
 
+        // The result chosen in the list, the best match unless the person moved.
+        if (results?.submit(q)) return;
+
         if (cfg.search.resolveNamesToUrls && cfg.search.datalistEndpoint) {
           const saved = _savedSearchTarget(q, cfg);
           if (saved) {
@@ -553,14 +596,7 @@ export async function initNavbar(cfgOverrides = null) {
           }
         }
 
-        const url = new URL(cfg.search.targetPath || '/', location.origin);
-        if (q) url.searchParams.set(qKey, q);
-
-        if (cfg.framework.enabled) {
-          const fw = getCurrentFramework('', cfg);
-          if (fw) url.searchParams.set(cfg.framework.queryParam || 'framework', fw);
-        }
-        location.href = url.pathname + url.search;
+        if (targetAllowed) location.href = _navSearchTarget(q, cfg);
       });
     }
   }

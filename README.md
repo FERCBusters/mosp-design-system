@@ -249,5 +249,45 @@ Applications can reuse it after `initNavbar()` to render additional navigation
 without requesting the catalogue again. Explicit refreshes remain the caller's
 responsibility. The response stays in memory for the current document.
 
+### Search results
+
+With `search.results: true` the search dialog lists results as the person
+types: the navbar's own pages, their saved shortcuts, and last an entry that
+runs the search of `targetPath`. The best match is highlighted, the arrow keys
+move through the list and Enter (or a click) opens the highlighted result, so
+typing a page's name and pressing Enter opens that page. An empty box submits
+to `targetPath` as before.
+
+```js
+search: {
+  results: true,
+  requireAny: [],                       // the dialog is for everyone signed in
+  placeholder: 'Search',
+  help: (me) => (me?.can_view_events ? 'Find a page, or search events.' : 'Find a page.'),
+  targetLabel: 'Search events for “{query}”',
+  targetRequireAny: ['can_view_events'], // who is offered the targetPath search
+  navigationSkip: '[hidden], [data-feature-hidden]',
+},
+links: [
+  {key: 'events', label: 'Events', href: '/events.html', words: ['evidence', 'logs']},
+],
+```
+
+Pages are read from the rendered navbar each time the list is drawn, so an
+application that rearranges the navbar after `initNavbar()` renders it gets
+its own menus in the results, each labelled with the menu that holds it. Only
+links to the site's own paths are listed; the brand, menu toggles, the
+shortcuts menu and anything inside an element matching `navigationSkip` are
+left out. A link's `words` (or a `data-search-words` attribute on links the
+application adds) gives other names to find it by; `data-search-label` names a
+link whose text holds more than its name. A query matches a page when every
+word of it begins a word of the page's label, menu or other names, accents and
+punctuation aside.
+
+Results are drawn with `textContent`, and a result's address is one the navbar
+or the shortcuts menu would already open, so the list adds no destination the
+person could not reach from the navigation. It is a convenience: the server
+remains the authority on what each page shows.
+
 Run `npm test` for the navbar data regression checks and `npm run build` to build
 the distributed assets.

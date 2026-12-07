@@ -53,6 +53,20 @@ const DEFAULT_CONFIG = {
     // If true, submitting a search that matches a datalist "name" jumps to its URL
     resolveNamesToUrls: true,
     requireAny: ['is_admin', 'can_view_events'],
+    // Optional: list results as the person types: the navbar's pages (links
+    // may give other names to find them by as `words`), saved shortcuts and,
+    // last, the search of `targetPath`, labelled by `targetLabel` with
+    // `{query}`. Enter opens the highlighted result. Links inside elements
+    // matching the `navigationSkip` selector are not listed.
+    results: false,
+    navigationSkip: '[hidden]',
+    maxResults: 8,
+    targetLabel: 'Search for “{query}”',
+    // Who may run the search of `targetPath`, as links take requireAny/requireAll.
+    targetRequireAny: null,
+    targetRequireAll: null,
+    // The dialog's help text, as a string or function(me, cfg).
+    help: '',
   },
   // Saved shortcuts dropdown in navbar ("Save this view")
   shortcuts: {
