@@ -11,6 +11,10 @@ const DEFAULT_CONFIG = {
   appId: 'keen',
   appName: 'Keen',
   brandIcon: '/keen.svg',
+  // true when the brand icon is drawn as its own coloured tile on a 28px
+  // grid (OSPMAE's and MIDENA's marks): the navbar shows it at its native
+  // size, without the white backing an icon drawn for a light ground needs.
+  brandIconTile: false,
   brandHref: '/index.html',
   // Navigation links. Each entry:
   // { label, href, key, requireAny?: ['is_admin', 'can_audit_trail'], requireAll?: [] }

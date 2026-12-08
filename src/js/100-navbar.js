@@ -282,7 +282,7 @@ export function renderNavbar(active = '', me = null, cfgOverrides = null) {
 <nav class="navbar ${esc(expandClass)} navbar-dark navbar-keen fixed-top">
   <div class="container-fluid">
     <a class="navbar-brand fw-bold d-flex align-items-center gap-2" ${cfg.framework.enabled ? 'data-nav-fw="1" data-base-href="' + esc(cfg.brandHref || '/') + '"' : ''} href="${esc(cfg.brandHref || '/')}">
-      <img src="${esc(cfg.brandIcon || '/favicon.svg')}" class="keen-brand-icon" alt="" aria-hidden="true">
+      <img src="${esc(cfg.brandIcon || '/favicon.svg')}" class="keen-brand-icon${cfg.brandIconTile ? ' mosp-brand-tile' : ''}" alt="" aria-hidden="true">
       <span>${esc(cfg.appName || 'App')}</span>
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mospNav" aria-controls="mospNav" aria-expanded="false" aria-label="Toggle navigation">

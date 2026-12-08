@@ -44,6 +44,21 @@ body.print-view .no-print {
   opacity: 1;
 }
 
+/* A brand mark drawn as its own coloured tile (brandIconTile) keeps its
+   native size, with a faint edge in place of the white backing. */
+.navbar-keen .keen-brand-icon.mosp-brand-tile {
+  background: transparent;
+  padding: 0;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+/* The brand mark on the sign-in card, beside its heading. */
+.login-brand-icon {
+  border-radius: 6px;
+  box-shadow: 0 1px 4px #0002;
+  flex: 0 0 auto;
+}
+
 .navbar-keen .container-fluid { gap: 0.25rem; }
 .navbar-keen .navbar-brand {
   margin-right: 0.75rem;

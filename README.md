@@ -32,6 +32,7 @@ It assumes you're serving mostly-static HTML pages (no SPA) and using:
 - `bindAutoApply()` helper (debounced auto-apply for filters)
 - `enhanceMultiSelect()` / `enhanceMultiSelects()`: one picker for every place a page lets a person choose several entries (see "Multi-select picker" below)
 - `relatedCard()` / `relatedCards()` / `updateRelatedCard()`: one frame for every card that lists what a record is linked to (see "Related-item cards" below)
+- `mountFolderTree()`: a file-manager folder tree beside a list of items (see "Folder tree" below)
 
 ## Multi-select picker
 
@@ -84,6 +85,47 @@ A card's body is one of: `table` (`{ columns, rows }`), `links` (a list of `{ te
 Short cards sit side by side; a card with rows in a table takes the full width of the group, unless `wide` says otherwise. A hidden card leaves no gap. Cards do not scroll sideways, because a table header sticks beneath the navbar as the page scrolls and would otherwise stick to the card instead.
 
 **Security.** Every string is written as text and never parsed as HTML, so a record's name cannot become markup. Where a page needs markup of its own it passes a DOM element it built; a string given in an element's place throws rather than being parsed. A link keeps its `href` only when it is one of the site's own paths or an http(s) URL (`safeExternalHref`); otherwise the text is shown without a link. A column width is applied only when it is a plain length, and a card id only when it is a plain identifier. Styling is `.mosp-related-*` in `src/css/80-tabs-tags-graphs.css`.
+
+## Brand mark
+
+`brandIcon` names the image beside the application's name in the navbar. An icon drawn for a light ground sits on a small white tile; a mark drawn as its own coloured tile on a 28px grid sets `brandIconTile: true` and is shown at its native size with a faint edge (`.mosp-brand-tile`). Sign-in pages show the same mark beside their heading with `class="login-brand-icon"`.
+
+## Folder tree
+
+`mountFolderTree(options)` puts a tree of folders beside a list of items (KEEN's policies and processes, MIDENA's diagrams) and works like a file manager. The tree starts with two views, every item (`FOLDER_ALL`) and items in no folder (`FOLDER_UNFILED`), followed by the folders. Each folder's count includes the folders inside it. A folder is explored with the mouse or the keyboard (arrow keys, Home, End, Enter or Space to open it, F2 to rename, Delete to delete). Accounts that manage folders also get a toolbar to create, rename, move and delete folders in place, can drag folders onto other folders, and can drag the page's item rows onto a folder or onto Unfiled. The Move dialog does the same from the keyboard, and never offers a place inside the folder being moved.
+
+The application owns storage and authorisation through `source`; folder and item identifiers are strings (UUIDs).
+
+```js
+import { mountFolderTree, FOLDER_ALL, FOLDER_UNFILED } from '/vendor/mosp-design-system/app.js';
+
+const folders = mountFolderTree({
+  panel: document.getElementById('folderPanel'),
+  canManage,
+  labels: { tree: 'Diagram folders', all: 'All diagrams' },
+  source: {
+    list: async () => (await apiGet('/api/v1/folders')).items.map((f) => ({ ...f, count: f.diagram_count })),
+    create: (body) => apiPost('/api/v1/folders', body),
+    update: (folder, body) => apiPatch(`/api/v1/folders/${folder.id}`, body),
+    remove: (folder) => apiDelete(`/api/v1/folders/${folder.id}`),
+    file: (item, folderId) => apiPatch(`/api/v1/diagrams/${item.id}`, { folder_id: folderId }),
+  },
+  removeMessage: (folder) => `Delete the folder “${folder.name}”?`,
+  confirm: confirmAction, // optional; window.confirm otherwise
+  notify: (message, tone) => toast(status, message, tone),
+  onSelect: (view) => listItems(view),
+  onChange: () => reloadItems(),
+});
+await folders.load();
+// After each load of the list:
+folders.setItems(rows.map((row) => ({ id: row.uuid, name: row.name, folder_id: row.folder_id })));
+folders.setCounts({ all: total, unfiled });
+folders.attachItemRows(document.getElementById('rows')); // once; rows carry data-folder-item="<id>"
+```
+
+`select(view)` opens a folder or view from elsewhere on the page (a breadcrumb, say), and `trail(id)` and `pathOf(id)` give the folders above it. `moveItem(id)` opens the Move dialog for an item, which is the keyboard route for filing an item. `labels` also names the views (`unfiled`) and the Move dialog's top level (`top`).
+
+**Security.** Folder and item names are written as text. The tree only decides what to offer; the application's API remains the authority on who may change folders and items, and a refusal from `source` is reported through `notify` with the error's text. Styling is `.mosp-folder-*` and `dialog.mosp-dialog` in `src/css/80-tabs-tags-graphs.css`.
 
 ## Files
 

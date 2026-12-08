@@ -30,6 +30,7 @@ const jsParts = [
   "170-taxonomy-pills.js",
   "180-multi-select.js",
   "190-related-cards.js",
+  "200-folder-tree.js",
 ];
 
 const cssParts = [

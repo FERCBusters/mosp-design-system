@@ -37,3 +37,10 @@ test('without flags the picker and bell keep their enabled setting', () => {
   assert.match(html, /id="navFrameworkSelect"/);
   assert.doesNotMatch(html, /navBell/);
 });
+
+test('a tile brand mark is marked so it keeps its native size', () => {
+  const plain = api.renderNavbar('', { user: 'u' }, { ...cfg, brandIcon: '/favicon.svg' });
+  assert.match(plain, /<img src="\/favicon.svg" class="keen-brand-icon"/);
+  const tile = api.renderNavbar('', { user: 'u' }, { ...cfg, brandIcon: '/favicon.svg', brandIconTile: true });
+  assert.match(tile, /<img src="\/favicon.svg" class="keen-brand-icon mosp-brand-tile"/);
+});
