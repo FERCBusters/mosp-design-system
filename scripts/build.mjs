@@ -31,6 +31,7 @@ const jsParts = [
   "180-multi-select.js",
   "190-related-cards.js",
   "200-folder-tree.js",
+  "210-feature-settings.js",
 ];
 
 const cssParts = [

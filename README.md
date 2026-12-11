@@ -33,6 +33,7 @@ It assumes you're serving mostly-static HTML pages (no SPA) and using:
 - `enhanceMultiSelect()` / `enhanceMultiSelects()`: one picker for every place a page lets a person choose several entries (see "Multi-select picker" below)
 - `relatedCard()` / `relatedCards()` / `updateRelatedCard()`: one frame for every card that lists what a record is linked to (see "Related-item cards" below)
 - `mountFolderTree()`: a file-manager folder tree beside a list of items (see "Folder tree" below)
+- `mountFeatureSettings()`: the administration page's switches for an application's installation features (see "Feature settings" below)
 
 ## Multi-select picker
 
@@ -126,6 +127,31 @@ folders.attachItemRows(document.getElementById('rows')); // once; rows carry dat
 `select(view)` opens a folder or view from elsewhere on the page (a breadcrumb, say), and `trail(id)` and `pathOf(id)` give the folders above it. `moveItem(id)` opens the Move dialog for an item, which is the keyboard route for filing an item. `labels` also names the views (`unfiled`) and the Move dialog's top level (`top`).
 
 **Security.** Folder and item names are written as text. The tree only decides what to offer; the application's API remains the authority on who may change folders and items, and a refusal from `source` is reported through `notify` with the error's text. Styling is `.mosp-folder-*` and `dialog.mosp-dialog` in `src/css/80-tabs-tags-graphs.css`.
+
+## Feature settings
+
+`mountFeatureSettings(options)` draws the switches for an application's installation features, as MOSP serves them on `/v1/admin/features` (`mosp.services.features`). Each feature is a switch; a child sits indented under its parent. A child whose parent is off, and a feature the deployment turns off, cannot be changed, and the reason sits beside its switch, with the deployment's setting named (`APP_FEATURE_KEY=false`). Each change saves at once against the configuration version the page read; a refused save says why and reloads the settings. The switches load when their tab is shown, when the page opens on `#features`, from the "Reload settings" button, and when the page is restored from the back/forward cache.
+
+```html
+<div id="feature-status" role="status" aria-live="polite" hidden></div>
+<button id="features-reload" type="button" class="btn btn-outline-secondary btn-sm">Reload settings</button>
+<span id="feature-version" class="small-muted"></span>
+<div id="feature-settings"></div>
+```
+```js
+import { mountFeatureSettings } from '/vendor/mosp-design-system/app.js';
+
+mountFeatureSettings({
+  root: document.getElementById('feature-settings'),
+  status: document.getElementById('feature-status'),
+  tab: document.getElementById('tab-features'),
+  reload: document.getElementById('features-reload'),
+  version: document.getElementById('feature-version'),
+  onSaved: (config) => redrawNavigation(config.enabled), // optional
+});
+```
+
+`load` and `save` reach `/api/v1/admin/features` through `apiGet` and `apiPut` unless the page passes its own. After a save, the cached account (`clearCachedMe`) is cleared so the next page draws its navigation from the new settings. Labels are set as text, and each switch's id is `feature-<key>` with anything but letters, digits, `_` and `-` replaced.
 
 ## Files
 
