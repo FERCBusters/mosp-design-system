@@ -303,3 +303,16 @@ test('marking words stops once the rendered comparison has used its budget', (t)
   assert.equal(dels.at(-1).querySelector('del'), null, 'the last pairs are shown whole');
   assert.equal(dels.at(-1).querySelector('.mosp-diff-text').textContent, words('a', pairs - 1));
 });
+
+test('labels a page passes are written as text', (t) => {
+  const { renderTextDiff, host } = load(t);
+  renderTextDiff(host, 'a', 'b', { labels: { before: hostile, after: '<b>new</b>' } });
+  assert.equal(host.querySelector('img, b'), null);
+  assert.equal(
+    host.querySelector('.mosp-diff-summary').textContent,
+    `From ${hostile} to <b>new</b>: 1 line added, 1 removed.`,
+  );
+  renderTextDiff(host, hostile, hostile, { labels: { before: hostile, after: 'x' } });
+  assert.equal(host.querySelector('img'), null);
+  assert.equal(host.textContent, `${hostile} and x are the same.`);
+});
