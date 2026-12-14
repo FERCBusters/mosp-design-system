@@ -98,7 +98,7 @@ function h(tag, attrs = {}, ...children) {
 const read = (file) => readFile(new URL(`../src/js/${file}`, import.meta.url), 'utf8');
 const bundle = (
   await Promise.all(
-    ['00-core.js', '05-theme-attributes.js', '10-config.js', '40-querystring.js', '60-framework.js',
+    ['00-core.js', '05-theme-attributes.js', '07-shell-cache.js', '10-config.js', '40-querystring.js', '60-framework.js',
       '70-search-autocomplete.js', '95-nav-search.js', '100-navbar.js'].map(read),
   )
 )

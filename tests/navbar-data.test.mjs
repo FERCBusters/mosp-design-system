@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
+const shellSource = await readFile(new URL('../src/js/07-shell-cache.js', import.meta.url), 'utf8');
 async function load(file, names, globals) {
   const source = await readFile(new URL(`../src/js/${file}`, import.meta.url), 'utf8');
-  return vm.runInNewContext(source.replace(/^export /gm, '') + `\n({${names.join(',')}})`, globals);
+  return vm.runInNewContext(`${shellSource}\n${source.replace(/^export /gm, '')}\n({${names.join(',')}})`, globals);
 }
 function node() {
   return { style: {}, children: [], appendChild(child) { this.children.push(child); }, addEventListener() {} };

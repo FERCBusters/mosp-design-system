@@ -7,7 +7,7 @@ const ORIGIN = 'https://app.example';
 const read = (file) => readFile(new URL(`../src/js/${file}`, import.meta.url), 'utf8');
 const bundle = (await Promise.all([
   '00-core.js',
-  '05-theme-attributes.js',
+  '05-theme-attributes.js', '07-shell-cache.js',
   '10-config.js',
   '40-querystring.js',
   '60-framework.js',

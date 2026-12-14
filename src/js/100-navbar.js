@@ -90,7 +90,22 @@ export function clearCachedMe(cfgOverrides = null) {
   const cfg = getUiConfig(cfgOverrides);
   if (typeof sessionStorage === 'undefined') return;
   try { sessionStorage.removeItem(_meCacheKey(cfg)); } catch {}
+  // A kept page shell was drawn from the same account details.
+  mospForgetShell(sessionStorage);
 }
+
+// The page shell a tab keeps between pages (src/js/07-shell-cache.js).
+
+/** The navigation version the server wrote into this page, or ''. */
+export function shellVersion(doc = document) { return mospShellVersion(doc); }
+/** The shell this tab kept, when it is `version`; else null. */
+export function keptShell(version) { return mospKeptShell(version); }
+/** Keep `shell` (named by `shell.version`) for the tab's next page. */
+export function keepShell(shell) { mospKeepShell(shell); }
+/** Forget the kept shell. */
+export function forgetShell() { mospForgetShell(); }
+/** The page has drawn its navigation from its own shell. */
+export function shellApplied(doc = document) { mospShellApplied(doc); }
 
 /**
  * Resolve a config value that may be a static value or a function of user/config.
@@ -393,23 +408,40 @@ async function _initBell(cfg, me) {
     }
   };
 
-  const refresh = async () => {
+  const show = (index, data) => {
+    const entry = entries[index];
+    setCount(index, data?.[entry.key] ?? data?.count ?? 0);
+  };
+  // Each count from `given` (counts by summary endpoint) when it holds it,
+  // else from its own request.
+  const refresh = async (given = null) => {
     await Promise.all(entries.map(async (entry, index) => {
       if (!entry.endpoint) return;
+      if (given && Object.prototype.hasOwnProperty.call(given, entry.endpoint)) {
+        show(index, given[entry.endpoint]);
+        return;
+      }
       try {
-        const data = await apiGet(entry.endpoint, cfg);
-        setCount(index, data?.[entry.key] ?? data?.count ?? 0);
+        show(index, await apiGet(entry.endpoint, cfg));
       } catch {
         // ignore
       }
     }));
   };
 
-  // Expose for pages that change notification state.
-  window.mospRefreshBell = refresh;
-  if (cfg.appId === 'keen') window.keenRefreshBell = refresh;
+  // Expose for pages that change notification state. Counts given with the
+  // application's page shell are from before anything the page has changed,
+  // so once the page asks, they are not shown.
+  let asked = false;
+  const ask = () => {
+    asked = true;
+    return refresh();
+  };
+  window.mospRefreshBell = ask;
+  if (cfg.appId === 'keen') window.keenRefreshBell = ask;
 
-  await refresh();
+  const given = (await _boot(cfg, 'bell')) || null;
+  if (!asked) await refresh(given);
 
   // Realtime updates (optional)
   if (cfg.bell.wsUrl && 'WebSocket' in window) {
@@ -445,7 +477,7 @@ async function _initBell(cfg, me) {
   }
 
   // Polling fallback
-  setInterval(refresh, 30000);
+  setInterval(() => refresh(), 30000);
 }
 
 /**
@@ -465,8 +497,13 @@ export async function initNavbar(cfgOverrides = null) {
 
   // Ask backend who the current user is. Use a short-lived per-tab cache so
   // ordinary page-to-page navigation does not refetch the same /me payload for
-  // every navbar render. Backend route permissions remain authoritative.
-  let me = _readCachedMe(cfg);
+  // every navbar render. Backend route permissions remain authoritative. An
+  // account the application already has (cfg.boot.me) is drawn at once: a
+  // plain value is used without waiting, so the navbar can be in the page's
+  // first paint.
+  let me = cfg.boot?.me;
+  if (me && typeof me.then === 'function') me = await _boot(cfg, 'me');
+  if (!me) me = _readCachedMe(cfg);
   if (!me) {
     me = await apiGet(cfg.auth.meEndpoint, cfg);
     _writeCachedMe(cfg, me);
@@ -525,12 +562,30 @@ export async function initNavbar(cfgOverrides = null) {
     refreshNavLayout();
   }
 
-  // Datalist autocomplete (optional)
+  // Saved searches, shortcuts and the bell's counts fill in behind the page:
+  // the page's own work need not wait for them. window.mospNavbarLoaded
+  // settles once they have.
   const searchAllowed = !!cfg.search.enabled && _featureAllowed(me, cfg.search);
-  let initialSavedSearches = null;
-  if (searchAllowed && cfg.search.datalistEndpoint) {
-    initialSavedSearches = await _loadDatalist(cfg);
-  }
+  const shortcuts = (async () => {
+    // Datalist autocomplete (optional)
+    let initialSavedSearches = null;
+    if (searchAllowed && cfg.search.datalistEndpoint) {
+      initialSavedSearches = await _loadDatalist(cfg);
+    }
+
+    // Shortcuts dropdown
+    if (cfg.shortcuts.enabled) {
+      const sameEndpoint = String(cfg.search.datalistEndpoint || '').trim() === String(cfg.shortcuts.endpoint || '').trim();
+      // Saved searches are the shortcuts when both use one endpoint, whether
+      // the datalist read them or the application gave them.
+      const initial = sameEndpoint ? (initialSavedSearches ?? await _boot(cfg, 'savedSearches') ?? null) : null;
+      await _loadShortcuts(cfg, initial);
+      refreshNavLayout();
+    }
+  })();
+  // Bell: window.mospRefreshBell is there from now on.
+  const bell = _initBell(cfg, me).then(refreshNavLayout);
+  window.mospNavbarLoaded = Promise.all([shortcuts, bell]).then(() => undefined, () => undefined);
 
   // Search form wiring
   if (searchAllowed) {
@@ -617,17 +672,6 @@ export async function initNavbar(cfgOverrides = null) {
       location.href = String(me?.logout_redirect || '').trim() || cfg.auth.logoutRedirect || cfg.auth.loginUrl || '/login.html';
     });
   }
-
-  // Shortcuts dropdown
-  if (cfg.shortcuts.enabled) {
-    const sameEndpoint = String(cfg.search.datalistEndpoint || '').trim() === String(cfg.shortcuts.endpoint || '').trim();
-    await _loadShortcuts(cfg, sameEndpoint ? initialSavedSearches : null);
-    refreshNavLayout();
-  }
-
-  // Bell
-  await _initBell(cfg, me);
-  refreshNavLayout();
 
   // Keep content offset correct while the hamburger menu opens/closes.
   const navCollapse = mount.querySelector('.navbar-collapse');

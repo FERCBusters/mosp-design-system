@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const read = (file) => readFile(new URL(`../src/js/${file}`, import.meta.url), 'utf8');
-const bundle = (await Promise.all(['00-core.js', '05-theme-attributes.js', '10-config.js', '100-navbar.js'].map(read)))
+const bundle = (await Promise.all(['00-core.js', '05-theme-attributes.js', '07-shell-cache.js', '10-config.js', '100-navbar.js'].map(read)))
   .join('\n')
   .replace(/^export /gm, '');
 

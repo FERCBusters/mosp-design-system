@@ -157,11 +157,11 @@ mountFeatureSettings({
 
 - `dist/app.js` – bundled ESM module for consuming applications.
 - `dist/styles.css` – bundled themeable CSS for consuming applications.
-- `dist/theme-boot.js` – a classic script that applies the theme this browser last applied before the page first paints.
+- `dist/theme-boot.js` – a classic script that applies the theme this browser last applied, and the page shell this tab kept, before the page first paints.
 - `src/js/*.js` – maintainable JavaScript source fragments, split by feature area.
 - `src/css/*.css` – maintainable CSS source fragments, split by feature area.
-- `src/boot/theme-boot.js` – the part of `dist/theme-boot.js` that reads the saved theme.
-- `scripts/build.mjs` – concatenates the ordered source fragments into `dist/app.js` and `dist/styles.css`, and writes `dist/theme-boot.js` from `src/js/05-theme-attributes.js` and `src/boot/theme-boot.js`.
+- `src/boot/theme-boot.js` – the part of `dist/theme-boot.js` that reads the saved theme and the kept page shell.
+- `scripts/build.mjs` – concatenates the ordered source fragments into `dist/app.js` and `dist/styles.css`, and writes `dist/theme-boot.js` from `src/js/05-theme-attributes.js`, `src/js/07-shell-cache.js` and `src/boot/theme-boot.js`.
 
 The source fragments intentionally share one bundle scope and are concatenated in the explicit order listed in `scripts/build.mjs`. Edit the relevant file under `src/js/` or `src/css/`, then run `npm run build`; do not edit generated files under `dist/` directly.
 
@@ -316,6 +316,61 @@ response, including application-specific metadata, or `null` before it is loaded
 Applications can reuse it after `initNavbar()` to render additional navigation
 without requesting the catalogue again. Explicit refreshes remain the caller's
 responsibility. The response stays in memory for the current document.
+
+`initNavbar()` returns once the navbar is drawn and the framework picker is
+set. Saved searches, shortcuts and the bell's counts fill in behind the page;
+`window.mospNavbarLoaded` settles once they have, and `window.mospRefreshBell`
+is there as soon as `initNavbar()` returns.
+
+An application that already has the navbar's data passes it as `boot`, each
+part a value or a promise of one; a part left out, or whose promise fails, is
+requested as usual:
+
+```js
+await initNavbar({
+  boot: {
+    me,                          // the account, as auth.meEndpoint answers
+    frameworks,                  // as framework.endpoint answers
+    savedSearches: savedPromise, // as search.datalistEndpoint answers
+    bell: countsPromise,         // {'<summaryEndpoint>': <its answer>, ...}
+  },
+});
+```
+
+An account given as a plain value is drawn in the same turn, before any
+request: with the page's module script render-blocking, it is in the page's
+first paint. Counts given in `boot.bell` are not shown once the page has
+called `mospRefreshBell()`, since they predate whatever it changed.
+
+### Kept page shell
+
+A tab can keep the navigation it drew for its next page, so that page draws it
+at once instead of waiting for the account. The server decides when that is
+safe: it writes a digest of everything the navigation is drawn from (the
+account, its permissions and features, the frameworks) into each page it
+serves, as `<meta name="mosp-shell" content="<version>">`. `dist/theme-boot.js`
+reads it before the first paint and sets `<html data-mosp-shell>`:
+
+- `kept`: the tab kept a shell of this version. What it recorded as hidden
+  (`hide.features`, elements with `data-feature="<key>"`; `hide.paths`, links
+  to those pages) is hidden by a style the boot script adds, until
+  `shellApplied()` removes it.
+- `pending`: the version is not the one kept (the first page after signing in,
+  or after an administrator changed what the account sees). The application
+  should keep elements whose display depends on the account hidden until it
+  knows, so nothing appears and then vanishes; the browser's cross-document
+  view transition, if any, is skipped.
+- `none`: the page names no version, as for the signed out. The kept shell is
+  forgotten.
+
+The application keeps the shell after each page: `keepShell({version, me,
+frameworks, hide})` in sessionStorage, read back with
+`keptShell(shellVersion())`, which is `null` unless the versions match. It
+calls `shellApplied()` once its own account data is applied. `clearCachedMe()`
+and `forgetShell()` forget it. Keep only what the version covers: counts,
+saved searches and anything else that changes without changing the version
+should be fetched on each page. Feature keys must match `^[a-z0-9_-]{1,64}$`
+and paths `^/[A-Za-z0-9._~/-]*$`; anything else is left out of the style.
 
 ### Search results
 

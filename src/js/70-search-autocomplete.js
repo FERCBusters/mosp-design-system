@@ -71,7 +71,7 @@ async function _loadDatalist(cfg) {
   if (!ep) return [];
 
   try {
-    const items = await apiGet(ep, cfg);
+    const items = (await _boot(cfg, 'savedSearches')) ?? await apiGet(ep, cfg);
     const arr = Array.isArray(items?.items) ? items.items : (Array.isArray(items) ? items : []);
     for (const s of arr) {
       const name = String(s?.[cfg.search.datalistNameKey || 'name'] || '').trim();

@@ -130,7 +130,7 @@ async function _fetchFrameworks(cfg) {
 
   _frameworkPromise = (async () => {
     try {
-      const data = await apiGet(cfg.framework.endpoint, cfg);
+      const data = (await _boot(cfg, 'frameworks')) ?? await apiGet(cfg.framework.endpoint, cfg);
       _loadedFrameworkCatalog = data;
       const rawItems = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
       const items = rawItems
