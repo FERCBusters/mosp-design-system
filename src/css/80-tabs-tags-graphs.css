@@ -262,3 +262,66 @@ dialog.mosp-dialog {
 dialog.mosp-dialog::backdrop {
   background: rgba(20, 20, 40, 0.45);
 }
+
+/* Text diff (renderTextDiff): two texts compared line by line, as git shows
+   them, with the words that changed inside a changed line marked. Colours
+   come from Bootstrap's subtle palette, which keeps its contrast in both
+   colour modes. */
+.mosp-diff-summary { margin-bottom: 0.5rem; }
+.mosp-diff-lines {
+  max-height: 65vh;
+  overflow: auto;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.mosp-diff-line {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0 0.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mosp-diff-num {
+  flex: 0 0 3.5ch;
+  text-align: end;
+  color: var(--bs-secondary-color);
+  user-select: none;
+}
+.mosp-diff-sign {
+  flex: 0 0 1ch;
+  user-select: none;
+}
+.mosp-diff-text { flex: 1 1 auto; min-width: 0; }
+.mosp-diff-add {
+  background: var(--bs-success-bg-subtle);
+  color: var(--bs-success-text-emphasis);
+}
+.mosp-diff-del {
+  background: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
+.mosp-diff-add .mosp-diff-num,
+.mosp-diff-del .mosp-diff-num { color: inherit; }
+.mosp-diff-word {
+  text-decoration: none;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.mosp-diff-word-add { background: rgba(var(--bs-success-rgb), 0.3); }
+.mosp-diff-word-del { background: rgba(var(--bs-danger-rgb), 0.3); }
+button.mosp-diff-fold {
+  border: 0;
+  border-block: var(--bs-border-width) dashed var(--bs-border-color);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font: inherit;
+  font-style: italic;
+  text-align: start;
+  cursor: pointer;
+}
+button.mosp-diff-fold:hover,
+button.mosp-diff-fold:focus-visible { color: var(--bs-body-color); }

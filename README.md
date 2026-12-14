@@ -34,6 +34,7 @@ It assumes you're serving mostly-static HTML pages (no SPA) and using:
 - `relatedCard()` / `relatedCards()` / `updateRelatedCard()`: one frame for every card that lists what a record is linked to (see "Related-item cards" below)
 - `mountFolderTree()`: a file-manager folder tree beside a list of items (see "Folder tree" below)
 - `mountFeatureSettings()`: the administration page's switches for an application's installation features (see "Feature settings" below)
+- `renderTextDiff()`, `diffLines()` and `diffWords()`: two texts compared as `git diff` shows them (see "Text diff" below)
 
 ## Multi-select picker
 
@@ -152,6 +153,34 @@ mountFeatureSettings({
 ```
 
 `load` and `save` reach `/api/v1/admin/features` through `apiGet` and `apiPut` unless the page passes its own. After a save, the cached account (`clearCachedMe`) is cleared so the next page draws its navigation from the new settings. Labels are set as text, and each switch's id is `feature-<key>` with anything but letters, digits, `_` and `-` replaced.
+
+## Text diff
+
+`renderTextDiff(host, before, after, options)` shows one text becoming another as `git diff` does: a summary, then each line with its numbers in both texts, `+` for an added line and `−` for a removed one. Where removed lines are followed by added ones, the lines in the same place of each run are paired and the words that changed between them are marked. Long runs of unchanged lines fold behind a button that shows them. KEEN compares a policy's revisions and its framework versions with it. MIDENA's version comparison of a diagram's source fits it too.
+
+```html
+<div id="versionDiff"></div>
+```
+```js
+import { renderTextDiff } from '/vendor/mosp-design-system/app.js';
+
+const result = renderTextDiff(document.getElementById('versionDiff'), oldText, newText, {
+  labels: { before: 'version 2', after: 'the current version (5)' },
+  context: 3, // unchanged lines kept on either side of a change
+});
+// result: { tooLarge, added, removed }
+```
+
+The summary reads "From version 2 to the current version (5): 3 lines added, 1 removed.", or says the texts are the same. An application that compares structured records, such as two versions of a framework, matches the records itself and uses the pieces underneath:
+
+- `diffLines(before, after)` gives `{tooLarge, lines, added, removed}`, each line `{kind, text, before, after}` with `kind` one of `same`, `del` or `add` and its 1-based line numbers.
+- `foldDiffLines(lines, context)` folds long unchanged runs into `{kind: 'fold', count, lines}`.
+- `diffWords(before, after)` gives `{before, after}`, each a list of `{text, changed}` pieces that join back into its text.
+- `wordDiffNodes(pieces, side)` turns those pieces into text nodes, with changed text in `<del>` (side `'before'`) or `<ins>` (side `'after'`).
+
+**Bounds.** Lines are matched by their longest common subsequence after the lines both texts start and end with. The table that needs stays within `TEXT_DIFF_LIMITS.cells` (4,000,000) and otherwise the middle is shown as one removed and one added block. Texts of more than `TEXT_DIFF_LIMITS.lines` (5,000) lines are not compared. Words are matched the same way within `TEXT_DIFF_LIMITS.wordCells`, and one rendered comparison marks words only while the work for all its lines stays within `TEXT_DIFF_LIMITS.renderWordCells`. A pair past those is shown whole, its colour saying it changed. The work is bounded whatever a text holds.
+
+**Security.** Every line and word is written as text, never parsed as markup. An application that compares rich text turns it into plain text first, for example headings as `#` lines and list items as `-` lines. Styling is `.mosp-diff-*` in `src/css/80-tabs-tags-graphs.css`.
 
 ## Files
 

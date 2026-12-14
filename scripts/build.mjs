@@ -33,6 +33,7 @@ const jsParts = [
   "190-related-cards.js",
   "200-folder-tree.js",
   "210-feature-settings.js",
+  "220-text-diff.js",
 ];
 
 const cssParts = [
