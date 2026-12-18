@@ -1,13 +1,29 @@
 /* MOSP design system: Shared D3 visualisation containers, SVG primitives, graph labels, heatmaps, sunbursts, and sortable-table indicators.
    Concatenated by scripts/build.mjs. */
 
+/* Visualisation colours, one set for both colour modes. A chart draws on the
+   surface it sits on: in the dark themes its canvas is that surface, as the
+   other D3 graphs' are, and its neutral marks take the theme's ink. */
+:root {
+  --mosp-viz-canvas: rgba(255,255,255,0.75);
+  --mosp-viz-separator: rgba(255,255,255,0.9);
+}
+
+:root[data-bs-theme=dark] {
+  --mosp-viz-canvas: transparent;
+  --mosp-viz-separator: var(--bs-secondary-bg);
+}
+
 /* Shared visualisation containers */
 #vizWrap {
   border: 1px solid rgba(var(--keen-accent-rgb),0.22);
   border-radius: 10px;
-  background: rgba(255,255,255,0.75);
+  background: var(--mosp-viz-canvas);
   overflow: auto;
 }
+
+/* Muted chart text takes the muted text colour, as muted page text does. */
+svg text.small-muted { fill: currentColor; }
 /* Keep this scoped to the visualisation SVG (other pages may have inline SVGs). */
 #viz { width: 100%; display: block; }
 .node { cursor: pointer; }
@@ -46,10 +62,10 @@
 .link { stroke: rgba(var(--keen-accent-rgb),0.28); stroke-linecap: round; }
 
 /* Generic chart primitives */
-.viz-axis text { font-size: 10px; fill: rgba(31,31,42,0.70); }
-.viz-axis path, .viz-axis line { stroke: rgba(31,31,42,0.18); }
+.viz-axis text { font-size: 10px; fill: color-mix(in srgb, var(--keen-ink) 70%, transparent); }
+.viz-axis path, .viz-axis line { stroke: color-mix(in srgb, var(--keen-ink) 18%, transparent); }
 
-.viz-legend text { font-size: 11px; fill: rgba(31,31,42,0.75); }
+.viz-legend text { font-size: 11px; fill: color-mix(in srgb, var(--keen-ink) 75%, transparent); }
 
 /* Histogram brush */
 .hist-main-brush .selection,
@@ -64,10 +80,10 @@
 }
 
 /* Heatmap */
-.heat-cell { cursor: pointer; stroke: rgba(31,31,42,0.08); }
+.heat-cell { cursor: pointer; stroke: color-mix(in srgb, var(--keen-ink) 8%, transparent); }
 
 /* Sunburst */
-.sunburst-arc { cursor: pointer; stroke: rgba(255,255,255,0.9); stroke-width: 1; }
+.sunburst-arc { cursor: pointer; stroke: var(--mosp-viz-separator); stroke-width: 1; }
 
 .sunburst-label {
   font-size: 14px;

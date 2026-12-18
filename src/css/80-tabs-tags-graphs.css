@@ -89,6 +89,9 @@ body.keen-sticky-disabled .keen-sticky-topblock {
   overflow: hidden;
 }
 
+/* A black hairline vanishes on a dark page: there it takes the theme's border. */
+:root[data-bs-theme=dark] .graph-card { border-color: var(--bs-border-color); }
+
 .graph {
   /* Let graph containers grow with their SVG height so the page can scroll */
   height: auto;
