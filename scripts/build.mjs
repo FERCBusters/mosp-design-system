@@ -34,6 +34,7 @@ const jsParts = [
   "200-folder-tree.js",
   "210-feature-settings.js",
   "220-text-diff.js",
+  "230-pager.js",
 ];
 
 const cssParts = [

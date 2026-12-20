@@ -33,6 +33,7 @@ It assumes you're serving mostly-static HTML pages (no SPA) and using:
 - `enhanceMultiSelect()` / `enhanceMultiSelects()`: one picker for every place a page lets a person choose several entries (see "Multi-select picker" below)
 - `relatedCard()` / `relatedCards()` / `updateRelatedCard()`: one frame for every card that lists what a record is linked to (see "Related-item cards" below)
 - `mountFolderTree()`: a file-manager folder tree beside a list of items (see "Folder tree" below)
+- `createPager()`: First, Previous, Next and Last above and below a paged list (see "Pager" below)
 - `mountFeatureSettings()`: the administration page's switches for an application's installation features (see "Feature settings" below)
 - `renderTextDiff()`, `diffLines()` and `diffWords()`: two texts compared as `git diff` shows them (see "Text diff" below)
 
@@ -128,6 +129,40 @@ folders.attachItemRows(document.getElementById('rows')); // once; rows carry dat
 `select(view)` opens a folder or view from elsewhere on the page (a breadcrumb, say), and `trail(id)` and `pathOf(id)` give the folders above it. `moveItem(id)` opens the Move dialog for an item, which is the keyboard route for filing an item. `labels` also names the views (`unfiled`) and the Move dialog's top level (`top`).
 
 **Security.** Folder and item names are written as text. The tree only decides what to offer; the application's API remains the authority on who may change folders and items, and a refusal from `source` is reported through `notify` with the error's text. Styling is `.mosp-folder-*` and `dialog.mosp-dialog` in `src/css/80-tabs-tags-graphs.css`.
+
+## Pager
+
+`createPager({ top, bottom, label, onPage })` pages an offset-paged list from either end. It fills two hosts, one above the list and one below it, each with First, Previous, a "Page 2 of 7" note, Next and Last. Both hosts are required: a list long enough to page is long enough to need its controls at the bottom too. The hosts are labelled groups (`label`, and `label, end of list` for the lower one) and stay hidden while the list fits on one page, unless the page shown is past the end (its items deleted elsewhere), when they keep the way back. The buttons carry `data-pager="first|prev|next|last"`.
+
+`onPage(offset, name, end)` receives the offset to load, the button pressed and whether it was in the lower pager. The page loads it and calls `update({ total, offset, limit })`, which sets the note and switches off First and Previous on the first page, Next and Last on the last. When the focused button is switched off, focus moves to its counterpart. `setBusy(true)` while a page loads makes presses do nothing without taking focus away; the next `update` ends it. A page that draws its pager afresh for each page calls `focus(name, end)` on the new pager, which focuses that button, or its counterpart when it is switched off, so a keyboard user keeps their place. `pagerState()` is the same arithmetic on its own, for a page that also shows "51-100 of 234".
+
+```html
+<div class="d-flex justify-content-between"><span id="meta"></span><div id="pagerTop"></div></div>
+<table>…</table>
+<div id="pagerBottom" class="mt-2"></div>
+```
+
+```js
+import { createPager } from '/vendor/mosp-design-system/app.js';
+
+const pager = createPager({
+  top: document.getElementById('pagerTop'),
+  bottom: document.getElementById('pagerBottom'),
+  label: 'Stories pages',
+  onPage: (offset) => {
+    state.offset = offset;
+    load();
+  },
+});
+
+async function load() {
+  const data = await apiGet(`/api/v1/stories?limit=${state.limit}&offset=${state.offset}`);
+  const page = pager.update({ total: data.total, offset: state.offset, limit: state.limit });
+  meta.textContent = `${page.start}-${page.end} of ${page.total}`;
+}
+```
+
+A list that pages on the client (a filtered array) passes its length as `total` and slices from the offset it is given.
 
 ## Feature settings
 
