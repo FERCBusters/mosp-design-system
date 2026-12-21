@@ -100,3 +100,76 @@ select.keen-multiselect-native-hidden { display: none; }
   word-break: break-word;
   line-height: 1.2;
 }
+
+/* Sliders (input.form-range; src/js/240-range.js drags them). Bootstrap gives
+   the track --bs-secondary-bg, about 1.2:1 against the page in light themes
+   and 1.4:1 in dark ones, so only the thumb could be seen; the track here
+   takes a tone of the text colour that stands 3:1 or more against the page
+   (WCAG 1.4.11). Bootstrap also compiles the thumb's blues at build time;
+   the thumb takes the theme accent, ringed in the page colour so it stands
+   apart from the track, and grows a little to be easier to take hold of. On
+   dark pages the accent is the lighter one links use, as the theme's own
+   accent is too dark to see there.
+   Each browser's pseudo-element has a rule of its own: a browser drops a
+   whole rule that names a pseudo-element it does not know. */
+.form-range {
+  --mosp-range-thumb: 1.25rem;
+  --mosp-range-track: color-mix(in srgb, var(--bs-body-color) 55%, var(--bs-body-bg));
+  --mosp-range-thumb-color: var(--bs-primary);
+  height: calc(var(--mosp-range-thumb) + 0.5rem);
+}
+:root[data-bs-theme="dark"] .form-range {
+  --mosp-range-thumb-color: var(--bs-link-color);
+}
+.form-range::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  background-color: var(--mosp-range-track);
+}
+.form-range::-moz-range-track {
+  height: 0.375rem;
+  background-color: var(--mosp-range-track);
+}
+.form-range::-webkit-slider-thumb {
+  width: var(--mosp-range-thumb);
+  height: var(--mosp-range-thumb);
+  margin-top: calc((0.375rem - var(--mosp-range-thumb)) / 2);
+  background-color: var(--mosp-range-thumb-color);
+  border: 2px solid var(--bs-body-bg);
+  box-shadow: 0 0 0 1px var(--mosp-range-track);
+  cursor: grab;
+}
+.form-range::-moz-range-thumb {
+  width: var(--mosp-range-thumb);
+  height: var(--mosp-range-thumb);
+  box-sizing: border-box;
+  background-color: var(--mosp-range-thumb-color);
+  border: 2px solid var(--bs-body-bg);
+  box-shadow: 0 0 0 1px var(--mosp-range-track);
+  cursor: grab;
+}
+.form-range::-webkit-slider-thumb:active {
+  background-color: var(--mosp-range-thumb-color);
+  cursor: grabbing;
+}
+.form-range::-moz-range-thumb:active {
+  background-color: var(--mosp-range-thumb-color);
+  cursor: grabbing;
+}
+.form-range:focus::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px var(--bs-body-bg),
+    0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.5);
+}
+.form-range:focus::-moz-range-thumb {
+  box-shadow:
+    0 0 0 1px var(--bs-body-bg),
+    0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.5);
+}
+.form-range:disabled::-webkit-slider-thumb {
+  background-color: var(--bs-secondary-color);
+  cursor: default;
+}
+.form-range:disabled::-moz-range-thumb {
+  background-color: var(--bs-secondary-color);
+  cursor: default;
+}

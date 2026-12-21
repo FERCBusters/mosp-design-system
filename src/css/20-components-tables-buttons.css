@@ -202,3 +202,77 @@ pre.pretty {
   color: var(--keen-muted);
   white-space: nowrap;
 }
+
+/* Feedback after an action (src/js/130-toast.js): one notice fixed to the
+   bottom of the window, shown while the page's own status strip is out of
+   sight or when a page has none, with a message whose action (an Undo) a
+   newer message did not take away held above it. Idle, or only announcing,
+   the main notice is kept out of sight but stays in the page, since its live
+   regions must be there before a message is written into them. */
+.mosp-status-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 1090;
+  width: min(40rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mosp-status-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+}
+.mosp-status-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  align-self: center;
+}
+.mosp-status-action,
+.mosp-status-close {
+  flex: 0 0 auto;
+}
+.mosp-status-notice[hidden] {
+  display: none !important;
+}
+.mosp-status-dock:not([data-state="shown"]) [data-status-notice] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  box-shadow: none;
+  pointer-events: none;
+}
+/* Something scrolled into view to take focus is not left under the notice. */
+:root.mosp-status-docked {
+  scroll-padding-bottom: var(--mosp-status-dock-space, 5rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mosp-status-dock[data-state="shown"] [data-status-notice],
+  .mosp-status-held {
+    animation: mosp-status-in 0.18s ease-out;
+  }
+  @keyframes mosp-status-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+}
+@media print {
+  .mosp-status-dock {
+    display: none !important;
+  }
+}

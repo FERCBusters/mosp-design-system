@@ -28,7 +28,8 @@ It assumes you're serving mostly-static HTML pages (no SPA) and using:
 - timestamp helpers (`fmtTs`, filename-safe `fmtTsFilename`)
 - configurable visible date-format ↔ yyyy-mm-dd helpers
 - sortable tables
-- `toast()` helper for Bootstrap alerts
+- `toast()` and `notify()`: what an action did, in sight wherever the page is scrolled and announced to assistive technology (see "Feedback after an action" below)
+- sliders (`.form-range`) that can be seen in every theme and dragged however fast the pointer moves (see "Sliders" below)
 - `bindAutoApply()` helper (debounced auto-apply for filters)
 - `enhanceMultiSelect()` / `enhanceMultiSelects()`: one picker for every place a page lets a person choose several entries (see "Multi-select picker" below)
 - `relatedCard()` / `relatedCards()` / `updateRelatedCard()`: one frame for every card that lists what a record is linked to (see "Related-item cards" below)
@@ -163,6 +164,36 @@ async function load() {
 ```
 
 A list that pages on the client (a filtered array) passes its length as `total` and slices from the offset it is given.
+
+## Feedback after an action
+
+`toast(strip, message, kind, ttlMs)` writes a message into a page's status strip (an alert element, usually `role="status"`, near the top of the page or dialog). Whenever that strip is out of sight, because the page is scrolled past it, it sits under the fixed navbar, an open dialog covers it or its tab is hidden, the same message also appears in the **status dock**: one notice fixed to the bottom of the window. The dock goes when the strip scrolls into view, when the message times out, when a newer message replaces it, or when the person closes it with its close button or Escape. `notify(message, kind, { ttl, action })` shows a message in the dock alone, for pages without a strip; `action` (`{ label, onClick }`) adds a button such as Undo, which runs `onClick` and closes the message.
+
+`kind` is `info`, `secondary`, `success`, `warning` or `danger`. The strip keeps its own classes (its spacing); its `alert-*` class follows the kind, and it is shown even if it was `hidden`. An empty message clears the strip and the dock's copy of it.
+
+The rules come from WCAG 2.2 (4.1.3 Status Messages, 2.2.1 Timing Adjustable, 2.4.11 Focus Not Obscured) and the usual advice on toasts:
+
+- One message shows at a time, in one place; a newer message replaces it. The exception is a message with an action: a newer message without one does not take the action away. The action's message is held just above the newer one, without being announced again, until its window ends, its button is pressed or it is closed. A newer message with an action of its own replaces it, so one Undo is offered at a time.
+- Nothing takes focus. Messages are announced through live regions that are in the page from the start: errors and warnings assertively (`role="alert"`), the rest politely (`role="status"`). A strip that is a live region announces its own messages, so the dock shows its copy without announcing it again.
+- Warnings and errors stay until they are replaced or closed. Other messages stay six seconds by default and never less than five; `ttlMs` of `0` keeps any message until the next one. The dock's timer waits while the pointer is over it or focus is in it.
+- A message with an action keeps to the caller's `ttl`, which is the action's window (an Undo that runs out), so the button never outlives what it undoes. Offer the same action somewhere else on the page too, for people who cannot reach the dock in time.
+- The close button sits outside the live regions, so it is not read out with each message, and closing gives focus back to where it was. While the dock is shown, the page keeps room below anything scrolled into view to take focus.
+
+```js
+import { toast, notify } from '/vendor/mosp-design-system/app.js';
+
+toast(document.getElementById('status'), 'Members saved.', 'success');
+toast(document.getElementById('status'), `Failed: ${errorText(err)}`, 'danger'); // stays until the next message
+notify('Comment deleted.', 'info', { ttl: 5000, action: { label: 'Undo', onClick: undoDelete } });
+```
+
+Pages that are not ES modules get both from `window.mospUi`, where an application's `mosp-shell.js` puts them.
+
+## Sliders
+
+Bootstrap's slider (`input.form-range`) draws its track in `--bs-secondary-bg`, which is barely different from the page in every theme, and compiles its thumb's blues at build time. The design system draws the track in a tone of the text colour that stands at least 3:1 against the page (WCAG 1.4.11), and the thumb in the theme accent (on dark pages, the lighter accent links use), ringed so it stands apart from the track, at `--mosp-range-thumb` (1.25rem) across.
+
+Dragging the thumb no longer depends on the browser keeping hold of the pointer, which slips in some browsers and leaves the thumb following only while the pointer is over it. The design system follows a mouse or pen from the moment a slider is pressed until the button is let go, anywhere in the page, sets the value from where the pointer is along the slider and fires `input` as it changes and `change` once at the end, as the browser does. Pressing the thumb takes hold of it where it was pressed; pressing the track moves the thumb there. Touch, the keyboard and disabled sliders stay with the browser. This is installed when the design system loads; nothing needs calling.
 
 ## Feature settings
 

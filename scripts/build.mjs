@@ -35,6 +35,7 @@ const jsParts = [
   "210-feature-settings.js",
   "220-text-diff.js",
   "230-pager.js",
+  "240-range.js",
 ];
 
 const cssParts = [
